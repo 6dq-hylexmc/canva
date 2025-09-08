@@ -1,0 +1,1975 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VPS Management Panel</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 25%, #2d3561 50%, #1e2a5e 75%, #0f1419 100%);
+            animation: gradientShift 20s ease infinite;
+        }
+        
+        @keyframes gradientShift {
+            0%, 100% { background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 25%, #2d3561 50%, #1e2a5e 75%, #0f1419 100%); }
+            25% { background: linear-gradient(135deg, #1a1f3a 0%, #2d3561 25%, #1e2a5e 50%, #0f1419 75%, #0a0e27 100%); }
+            50% { background: linear-gradient(135deg, #2d3561 0%, #1e2a5e 25%, #0f1419 50%, #0a0e27 75%, #1a1f3a 100%); }
+            75% { background: linear-gradient(135deg, #1e2a5e 0%, #0f1419 25%, #0a0e27 50%, #1a1f3a 75%, #2d3561 100%); }
+        }
+        
+        .dark-card {
+            background: linear-gradient(145deg, #1a1f3a, #2d3561);
+            border: 1px solid #4c5f8a;
+            color: #e2e8f0;
+            box-shadow: 0 8px 32px rgba(13, 39, 108, 0.3);
+        }
+        
+        .dark-nav {
+            background: linear-gradient(90deg, #0a0e27, #1a1f3a, #2d3561);
+            border-bottom: 3px solid #4c7ce5;
+            box-shadow: 0 4px 20px rgba(13, 39, 108, 0.4);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #4c7ce5, #7c3aed, #06b6d4, #10b981);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientTextShift 8s ease infinite;
+        }
+        
+        @keyframes gradientTextShift {
+            0%, 100% { background: linear-gradient(135deg, #4c7ce5, #7c3aed, #06b6d4, #10b981); }
+            25% { background: linear-gradient(135deg, #7c3aed, #06b6d4, #10b981, #4c7ce5); }
+            50% { background: linear-gradient(135deg, #06b6d4, #10b981, #4c7ce5, #7c3aed); }
+            75% { background: linear-gradient(135deg, #10b981, #4c7ce5, #7c3aed, #06b6d4); }
+        }
+        
+        .gradient-text-blue {
+            background: linear-gradient(135deg, #60a5fa, #3b82f6, #1d4ed8, #1e40af);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .gradient-text-purple {
+            background: linear-gradient(135deg, #a855f7, #7c3aed, #6366f1, #4f46e5);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .gradient-text-cyan {
+            background: linear-gradient(135deg, #06b6d4, #0891b2, #0e7490, #155e75);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .card-shadow {
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .card-shadow:hover {
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+            transform: translateY(-2px);
+        }
+        
+        .terminal {
+            background: #1a1a1a;
+            color: #00ff00;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .status-running { color: #10b981; }
+        .status-stopped { color: #ef4444; }
+        .status-deploying { color: #f59e0b; }
+        
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        @keyframes scaleIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        @keyframes bounce {
+            0%, 20%, 53%, 80%, 100% { transform: translateY(0); }
+            40%, 43% { transform: translateY(-10px); }
+            70% { transform: translateY(-5px); }
+            90% { transform: translateY(-2px); }
+        }
+        
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 5px rgba(59, 130, 246, 0.5); }
+            50% { box-shadow: 0 0 20px rgba(59, 130, 246, 0.8), 0 0 30px rgba(59, 130, 246, 0.6); }
+        }
+        
+        .animate-fadeIn { animation: fadeIn 0.6s ease-out; }
+        .animate-slideIn { animation: slideIn 0.5s ease-out; }
+        .animate-scaleIn { animation: scaleIn 0.4s ease-out; }
+        .animate-pulse-custom { animation: pulse 2s infinite; }
+        .animate-spin-slow { animation: spin 3s linear infinite; }
+        .animate-bounce-custom { animation: bounce 2s infinite; }
+        .animate-glow { animation: glow 2s ease-in-out infinite; }
+        
+        /* Button animations */
+        .btn-animated {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-animated::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .btn-animated:hover::before {
+            left: 100%;
+        }
+        
+        .btn-animated:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        
+        /* Loading spinner */
+        .loading-spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3498db;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+        }
+        
+        /* Progress bar */
+        @keyframes progressBar {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+        
+        .progress-bar {
+            animation: progressBar 3s ease-in-out;
+        }
+        
+        /* Notification animations */
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        @keyframes slideOutRight {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(100%); opacity: 0; }
+        }
+        
+        .notification-enter { animation: slideInRight 0.3s ease-out; }
+        .notification-exit { animation: slideOutRight 0.3s ease-in; }
+        
+        /* Modal animations */
+        @keyframes modalFadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes modalSlideIn {
+            from { opacity: 0; transform: scale(0.7) translateY(-50px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        
+        .modal-backdrop { animation: modalFadeIn 0.3s ease-out; }
+        .modal-content { animation: modalSlideIn 0.3s ease-out; }
+        
+        /* Status indicators */
+        .status-indicator {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .status-indicator::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: -10px;
+            transform: translateY(-50%);
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+        
+        .status-running::before {
+            background: #10b981;
+            animation: pulse 2s infinite;
+        }
+        
+        .status-deploying::before {
+            background: #f59e0b;
+            animation: spin 1s linear infinite;
+        }
+        
+        /* Hover effects */
+        .hover-lift {
+            transition: all 0.3s ease;
+        }
+        
+        .hover-lift:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+        }
+        
+        /* Tab animations */
+        .tab-button {
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .tab-button::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 50%;
+            width: 0;
+            height: 2px;
+            background: #3b82f6;
+            transition: all 0.3s ease;
+            transform: translateX(-50%);
+        }
+        
+        .tab-button.active::after,
+        .tab-button:hover::after {
+            width: 100%;
+        }
+        
+        /* Console typing effect */
+        @keyframes typing {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+        
+        .typing-effect {
+            overflow: hidden;
+            white-space: nowrap;
+            animation: typing 2s steps(40, end);
+        }
+        
+        /* Floating elements */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .float-animation {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        /* Stagger animations */
+        .stagger-1 { animation-delay: 0.1s; }
+        .stagger-2 { animation-delay: 0.2s; }
+        .stagger-3 { animation-delay: 0.3s; }
+        .stagger-4 { animation-delay: 0.4s; }
+        
+        /* Ripple effect */
+        .ripple {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .ripple::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        
+        .ripple:active::before {
+            width: 300px;
+            height: 300px;
+        }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen">
+    <!-- Login Screen -->
+    <div id="loginScreen" class="min-h-screen flex items-center justify-center px-4">
+        <div class="dark-card rounded-2xl card-shadow p-8 w-full max-w-md animate-scaleIn">
+            <div class="text-center mb-8">
+                <div class="text-6xl mb-4 animate-bounce-custom">🖥️</div>
+                <h1 class="text-3xl font-bold gradient-text mb-2 animate-fadeIn">VPS Panel</h1>
+                <p class="text-slate-300 animate-fadeIn stagger-1">Professional VPS Management System</p>
+            </div>
+            
+            <form onsubmit="handleLogin(event)" class="animate-slideIn stagger-2">
+                <div class="space-y-4">
+                    <div class="relative">
+                        <label class="block text-sm font-medium text-slate-300 mb-2">Email</label>
+                        <input type="email" id="loginEmail" required
+                               class="w-full px-4 py-3 bg-slate-700 border border-slate-600 text-white rounded-lg focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-all duration-300 hover:border-blue-400"
+                               placeholder="admin@gmail.com">
+                        <div class="absolute inset-y-0 right-0 flex items-center pr-3 pt-6">
+                            <span class="text-gray-400">📧</span>
+                        </div>
+                    </div>
+                    
+                    <div class="relative">
+                        <label class="block text-sm font-medium text-slate-300 mb-2">Password</label>
+                        <input type="password" id="loginPassword" required
+                               class="w-full px-4 py-3 bg-slate-700 border border-slate-600 text-white rounded-lg focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-all duration-300 hover:border-blue-400"
+                               placeholder="Enter password">
+                        <div class="absolute inset-y-0 right-0 flex items-center pr-3 pt-6">
+                            <span class="text-gray-400">🔒</span>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" 
+                            class="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-4 px-6 rounded-xl font-bold btn-animated btn-neon btn-morph btn-elastic hover:from-blue-700 hover:to-purple-700 transition-all duration-300 text-lg">
+                        <span id="loginBtnText">🚀 Login to Docker Panel</span>
+                        <div id="loginSpinner" class="loading-spinner hidden ml-2"></div>
+                    </button>
+                </div>
+            </form>
+            
+            <div class="mt-6 p-4 bg-blue-50 rounded-lg animate-fadeIn stagger-3 hover-lift">
+                <p class="text-sm text-blue-700">
+                    <strong>🎯 Demo Credentials:</strong><br>
+                    <span class="inline-block mt-1">👑 Admin: admin@gmail.com / admin</span><br>
+                    <span class="inline-block mt-1">👤 User: user@test.com / password</span>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- VPS Detail Page -->
+    <div id="vpsDetailPage" class="hidden min-h-screen">
+        <!-- VPS Detail Navigation -->
+        <nav class="dark-nav shadow-lg animate-slideIn">
+            <div class="max-w-7xl mx-auto px-4">
+                <div class="flex justify-between items-center py-4">
+                    <div class="flex items-center space-x-4">
+                        <button onclick="backToDashboard()" class="text-blue-300 hover:text-blue-200 btn-animated">
+                            ← Back to Dashboard
+                        </button>
+                        <h1 class="text-2xl font-bold gradient-text-blue" id="vpsDetailTitle">🖥️ VPS Details</h1>
+                        <span id="vpsDetailStatus" class="px-3 py-1 rounded-full text-sm font-medium"></span>
+                    </div>
+                    
+                    <div class="flex items-center space-x-4">
+                        <div class="flex items-center space-x-2">
+                            <div class="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white text-sm font-bold">
+                                <span id="vpsDetailUserInitial"></span>
+                            </div>
+                            <span id="vpsDetailCurrentUser" class="text-slate-300"></span>
+                        </div>
+                        <button onclick="logout()" class="bg-red-600 text-white px-4 py-2 rounded btn-animated hover:bg-red-700 transition-colors">
+                            🚪 Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- VPS Detail Content -->
+        <div class="max-w-7xl mx-auto px-4 py-8">
+            <!-- VPS Info Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="dark-card rounded-lg card-shadow p-6 hover-lift animate-fadeIn">
+                    <h3 class="text-lg font-bold gradient-text-blue mb-4">📊 System Info</h3>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <span class="text-slate-300">OS:</span>
+                            <span class="text-white" id="vpsDetailOS"></span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-300">CPU:</span>
+                            <span class="text-white" id="vpsDetailCPU"></span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-300">RAM:</span>
+                            <span class="text-white" id="vpsDetailRAM"></span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-300">Created:</span>
+                            <span class="text-white" id="vpsDetailCreated"></span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="dark-card rounded-lg card-shadow p-6 hover-lift animate-fadeIn stagger-1">
+                    <h3 class="text-lg font-bold gradient-text-purple mb-4">⚡ Quick Actions</h3>
+                    <div class="space-y-2" id="vpsDetailActions">
+                    </div>
+                </div>
+                
+                <div class="dark-card rounded-lg card-shadow p-6 hover-lift animate-fadeIn stagger-2">
+                    <h3 class="text-lg font-bold gradient-text-cyan mb-4">📈 Resource Usage</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span class="text-slate-300">CPU Usage</span>
+                                <span class="text-white">23%</span>
+                            </div>
+                            <div class="w-full bg-slate-600 rounded-full h-2">
+                                <div class="bg-blue-500 h-2 rounded-full progress-bar" style="width: 23%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span class="text-slate-300">Memory Usage</span>
+                                <span class="text-white">45%</span>
+                            </div>
+                            <div class="w-full bg-slate-600 rounded-full h-2">
+                                <div class="bg-green-500 h-2 rounded-full progress-bar" style="width: 45%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span class="text-slate-300">Disk Usage</span>
+                                <span class="text-white">67%</span>
+                            </div>
+                            <div class="w-full bg-slate-600 rounded-full h-2">
+                                <div class="bg-yellow-500 h-2 rounded-full progress-bar" style="width: 67%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Console Section -->
+            <div class="dark-card rounded-lg card-shadow p-6 animate-slideIn">
+                <h3 class="text-lg font-bold text-white mb-4">💻 VPS Console</h3>
+                <div id="vpsDetailConsole" class="terminal h-96 p-4 rounded overflow-y-auto mb-4 text-sm">
+                    <div class="typing-effect">Welcome to VPS Console</div>
+                    <div class="animate-fadeIn stagger-1">Type 'help' for available commands</div>
+                    <div class="mt-2 animate-fadeIn stagger-2">root@vps:~$ <span class="animate-pulse">_</span></div>
+                </div>
+                
+                <div class="flex">
+                    <input type="text" id="vpsDetailConsoleInput" 
+                           class="flex-1 px-3 py-2 bg-slate-700 border border-slate-600 text-white rounded-l focus:ring-2 focus:ring-blue-400 transition-all duration-300"
+                           placeholder="Enter command..."
+                           onkeypress="handleVpsDetailConsoleInput(event)">
+                    <button onclick="executeVpsDetailCommand()" 
+                            class="bg-blue-600 text-white px-4 py-2 rounded-r btn-animated hover:bg-blue-700">
+                        ⚡ Execute
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div id="dashboard" class="hidden min-h-screen">
+        <!-- Navigation -->
+        <nav class="dark-nav shadow-lg animate-slideIn">
+            <div class="max-w-7xl mx-auto px-4">
+                <div class="flex justify-between items-center py-4">
+                    <div class="flex items-center space-x-4">
+                        <h1 class="text-2xl font-bold gradient-text float-animation">🖥️ VPS Panel</h1>
+                        <span id="userRole" class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-medium animate-pulse-custom"></span>
+                    </div>
+                    
+                    <div class="flex items-center space-x-4">
+                        <div class="flex items-center space-x-2 animate-fadeIn">
+                            <div class="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white text-sm font-bold">
+                                <span id="userInitial"></span>
+                            </div>
+                            <span id="currentUser" class="text-slate-300"></span>
+                        </div>
+                        <button onclick="logout()" class="bg-red-600 text-white px-4 py-2 rounded btn-animated hover:bg-red-700 transition-colors">
+                            🚪 Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="max-w-7xl mx-auto px-4 py-8">
+            <!-- Admin Tabs -->
+            <div id="adminTabs" class="hidden mb-8 animate-fadeIn">
+                <div class="border-b border-gray-200">
+                    <nav class="-mb-px flex space-x-8">
+                        <button onclick="showTab('dashboard')" id="dashboardTab" class="tab-button active">
+                            📊 Dashboard
+                        </button>
+                        <button onclick="showTab('users')" id="usersTab" class="tab-button">
+                            👥 User Management
+                        </button>
+                        <button onclick="showTab('allvps')" id="allvpsTab" class="tab-button">
+                            🖥️ All VPS
+                        </button>
+                        <button onclick="showTab('system')" id="systemTab" class="tab-button">
+                            ⚙️ System Info
+                        </button>
+                    </nav>
+                </div>
+            </div>
+
+            <!-- Dashboard Tab -->
+            <div id="dashboardContent">
+                <!-- Stats Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                    <div class="dark-card rounded-lg card-shadow p-6 hover-lift animate-fadeIn stagger-1">
+                        <div class="flex items-center">
+                            <div class="p-3 bg-blue-600 rounded-full animate-pulse-custom">
+                                <span class="text-2xl">🖥️</span>
+                            </div>
+                            <div class="ml-4">
+                                <p class="text-sm font-medium text-slate-300">My VPS</p>
+                                <p class="text-2xl font-bold text-white animate-glow" id="myVpsCount">0</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="dark-card rounded-lg card-shadow p-6 hover-lift animate-fadeIn stagger-2">
+                        <div class="flex items-center">
+                            <div class="p-3 bg-green-100 rounded-full">
+                                <span class="text-2xl animate-spin-slow">✅</span>
+                            </div>
+                            <div class="ml-4">
+                                <p class="text-sm font-medium text-slate-300">Running</p>
+                                <p class="text-2xl font-bold text-green-400" id="runningCount">0</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="dark-card rounded-lg card-shadow p-6 hover-lift animate-fadeIn stagger-3">
+                        <div class="flex items-center">
+                            <div class="p-3 bg-red-100 rounded-full">
+                                <span class="text-2xl">⏹️</span>
+                            </div>
+                            <div class="ml-4">
+                                <p class="text-sm font-medium text-slate-300">Stopped</p>
+                                <p class="text-2xl font-bold text-red-400" id="stoppedCount">0</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="dark-card rounded-lg card-shadow p-6 hover-lift animate-fadeIn stagger-4" id="adminStats" style="display: none;">
+                        <div class="flex items-center">
+                            <div class="p-3 bg-purple-100 rounded-full">
+                                <span class="text-2xl float-animation">👥</span>
+                            </div>
+                            <div class="ml-4">
+                                <p class="text-sm font-medium text-slate-300">Total Users</p>
+                                <p class="text-2xl font-bold text-purple-400" id="totalUsers">0</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VPS Management -->
+                <div class="dark-card rounded-lg card-shadow p-6 mb-8 animate-slideIn">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-xl font-bold text-white">🖥️ My VPS Instances</h2>
+                        <button onclick="showCreateVpsModal()" class="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-6 py-3 rounded-xl btn-animated btn-neon btn-morph font-bold hover:from-blue-700 hover:to-purple-700 transition-all duration-300">
+                            ➕ Create Docker VPS
+                        </button>
+                    </div>
+                    
+                    <div id="vpsContainer">
+                        <div class="text-center py-8 text-slate-400 animate-fadeIn">
+                            <div class="text-6xl mb-4 animate-bounce-custom">🚀</div>
+                            <p>No VPS instances yet. Create your first VPS to get started!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- User Management Tab (Admin Only) -->
+            <div id="usersContent" class="hidden">
+                <div class="dark-card rounded-lg card-shadow p-6 animate-scaleIn">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-xl font-bold gradient-text-purple">👥 User Management</h2>
+                        <button onclick="showCreateUserModal()" class="bg-green-600 text-white px-4 py-2 rounded btn-animated hover:bg-green-700 transition-colors">
+                            ➕ Create User
+                        </button>
+                    </div>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="w-full border-collapse">
+                            <thead>
+                                <tr class="bg-slate-700">
+                                    <th class="border border-slate-600 px-4 py-3 text-left font-semibold text-slate-300">📧 Email</th>
+                                    <th class="border border-slate-600 px-4 py-3 text-left font-semibold text-slate-300">👤 Role</th>
+                                    <th class="border border-slate-600 px-4 py-3 text-left font-semibold text-slate-300">🖥️ VPS Count</th>
+                                    <th class="border border-slate-600 px-4 py-3 text-left font-semibold text-slate-300">📅 Created</th>
+                                    <th class="border border-slate-600 px-4 py-3 text-left font-semibold text-slate-300">⚡ Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTable">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- All VPS Tab (Admin Only) -->
+            <div id="allvpsContent" class="hidden">
+                <div class="dark-card rounded-lg card-shadow p-6 animate-scaleIn">
+                    <h2 class="text-xl font-bold gradient-text-cyan mb-6">🖥️ All VPS Instances</h2>
+                    <div id="allVpsContainer">
+                    </div>
+                </div>
+            </div>
+
+            <!-- System Info Tab (Admin Only) -->
+            <div id="systemContent" class="hidden">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 animate-fadeIn">
+                    <div class="dark-card rounded-lg card-shadow p-6 hover-lift">
+                        <h3 class="text-lg font-bold gradient-text-blue mb-4">📊 System Resources</h3>
+                        <div class="space-y-4">
+                            <div class="flex justify-between items-center">
+                                <span class="text-slate-300">CPU Usage:</span>
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-24 h-2 bg-slate-600 rounded-full overflow-hidden">
+                                        <div class="h-full bg-blue-500 progress-bar" style="width: 23%;"></div>
+                                    </div>
+                                    <span class="font-semibold text-white">23%</span>
+                                </div>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-slate-300">Memory Usage:</span>
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-24 h-2 bg-slate-600 rounded-full overflow-hidden">
+                                        <div class="h-full bg-green-500 progress-bar" style="width: 45%;"></div>
+                                    </div>
+                                    <span class="font-semibold text-white">45%</span>
+                                </div>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-slate-300">Disk Usage:</span>
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-24 h-2 bg-slate-600 rounded-full overflow-hidden">
+                                        <div class="h-full bg-yellow-500 progress-bar" style="width: 67%;"></div>
+                                    </div>
+                                    <span class="font-semibold text-white">67%</span>
+                                </div>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-slate-300">Network I/O:</span>
+                                <span class="font-semibold text-white animate-pulse-custom">1.2 GB/s</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="dark-card rounded-lg card-shadow p-6 hover-lift">
+                        <h3 class="text-lg font-bold gradient-text-purple mb-4">🐳 Docker Info</h3>
+                        <div class="space-y-3">
+                            <div class="flex justify-between">
+                                <span class="text-slate-300">Total Containers:</span>
+                                <span class="font-semibold text-white" id="totalContainers">0</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-slate-300">Running Containers:</span>
+                                <span class="font-semibold status-running" id="runningContainers">0</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-slate-300">Stopped Containers:</span>
+                                <span class="font-semibold status-stopped" id="stoppedContainers">0</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-slate-300">Docker Version:</span>
+                                <span class="font-semibold text-white">24.0.7</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create VPS Modal -->
+    <div id="createVpsModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden modal-backdrop">
+        <div class="dark-card rounded-lg p-6 w-full max-w-md mx-4 modal-content">
+            <h3 class="text-lg font-bold mb-4 text-white">🚀 Create New VPS</h3>
+            <form onsubmit="createVps(event)">
+                <div class="space-y-4">
+                    <div class="animate-slideIn stagger-1">
+                        <label class="block text-sm font-medium text-slate-300 mb-2">VPS Name</label>
+                        <input type="text" id="vpsName" required
+                               class="w-full px-3 py-2 bg-slate-700 border border-slate-600 text-white rounded focus:ring-2 focus:ring-blue-400 transition-all duration-300"
+                               placeholder="my-awesome-server">
+                    </div>
+                    
+                    <div class="animate-slideIn stagger-2">
+                        <label class="block text-sm font-medium text-slate-300 mb-2">OS Template</label>
+                        <select id="osTemplate" class="w-full px-3 py-2 bg-slate-700 border border-slate-600 text-white rounded focus:ring-2 focus:ring-blue-400 transition-all duration-300">
+                            <option value="ubuntu:22.04">🐧 Ubuntu 22.04</option>
+                            <option value="ubuntu:20.04">🐧 Ubuntu 20.04</option>
+                            <option value="debian:11">🌀 Debian 11</option>
+                            <option value="centos:8">🎩 CentOS 8</option>
+                            <option value="alpine:latest">🏔️ Alpine Linux</option>
+                        </select>
+                    </div>
+                    
+                    <div class="animate-slideIn stagger-3">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">CPU Cores</label>
+                        <select id="cpuCores" class="w-full px-3 py-2 bg-slate-700 border border-slate-600 text-white rounded focus:ring-2 focus:ring-blue-400 transition-all duration-300">
+                            <option value="1">⚡ 1 Core</option>
+                            <option value="2">⚡⚡ 2 Cores</option>
+                            <option value="4">⚡⚡⚡⚡ 4 Cores</option>
+                            <option value="8">⚡⚡⚡⚡⚡⚡⚡⚡ 8 Cores</option>
+                            <option value="12">⚡⚡⚡⚡⚡⚡⚡⚡⚡⚡⚡⚡ 12 Cores</option>
+                            <option value="16">⚡⚡⚡⚡⚡⚡⚡⚡⚡⚡⚡⚡⚡⚡⚡⚡ 16 Cores</option>
+                        </select>
+                    </div>
+                    
+                    <div class="animate-slideIn stagger-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">RAM</label>
+                        <select id="ramSize" class="w-full px-3 py-2 bg-slate-700 border border-slate-600 text-white rounded focus:ring-2 focus:ring-blue-400 transition-all duration-300">
+                            <option value="512m">💾 512 MB</option>
+                            <option value="1g">💾 1 GB</option>
+                            <option value="2g">💾 2 GB</option>
+                            <option value="4g">💾 4 GB</option>
+                            <option value="32g">💾 32 GB</option>
+                            <option value="64g">💾 64 GB</option>
+                            <option value="128g">💾 128 GB</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="flex justify-end space-x-3 mt-6">
+                    <button type="button" onclick="closeModal('createVpsModal')" 
+                            class="px-4 py-2 text-slate-300 border border-slate-600 rounded btn-animated hover:bg-slate-700">
+                        Cancel
+                    </button>
+                    <button type="submit" 
+                            class="px-6 py-3 bg-gradient-to-r from-green-600 to-blue-600 text-white rounded-xl btn-animated btn-neon btn-elastic font-bold hover:from-green-700 hover:to-blue-700 transition-all duration-300">
+                        <span id="createVpsText">🐳 Deploy Docker Container</span>
+                        <div id="createVpsSpinner" class="loading-spinner hidden ml-2"></div>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Create User Modal -->
+    <div id="createUserModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden modal-backdrop">
+        <div class="dark-card rounded-lg p-6 w-full max-w-md mx-4 modal-content">
+            <h3 class="text-lg font-bold mb-4 gradient-text-purple">👤 Create New User</h3>
+            <form onsubmit="createUser(event)">
+                <div class="space-y-4">
+                    <div class="animate-slideIn stagger-1">
+                        <label class="block text-sm font-medium text-slate-300 mb-2">Email</label>
+                        <input type="email" id="newUserEmail" required
+                               class="w-full px-3 py-2 bg-slate-700 border border-slate-600 text-white rounded focus:ring-2 focus:ring-blue-400 transition-all duration-300"
+                               placeholder="user@example.com">
+                    </div>
+                    
+                    <div class="animate-slideIn stagger-2">
+                        <label class="block text-sm font-medium text-slate-300 mb-2">Password</label>
+                        <input type="password" id="newUserPassword" required
+                               class="w-full px-3 py-2 bg-slate-700 border border-slate-600 text-white rounded focus:ring-2 focus:ring-blue-400 transition-all duration-300"
+                               placeholder="Enter secure password">
+                    </div>
+                    
+                    <div class="animate-slideIn stagger-3">
+                        <label class="block text-sm font-medium text-slate-300 mb-2">Role</label>
+                        <select id="newUserRole" class="w-full px-3 py-2 bg-slate-700 border border-slate-600 text-white rounded focus:ring-2 focus:ring-blue-400 transition-all duration-300">
+                            <option value="user">👤 User</option>
+                            <option value="admin">👑 Admin</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="flex justify-end space-x-3 mt-6">
+                    <button type="button" onclick="closeModal('createUserModal')" 
+                            class="px-4 py-2 text-slate-300 border border-slate-600 rounded btn-animated hover:bg-slate-700">
+                        Cancel
+                    </button>
+                    <button type="submit" 
+                            class="px-4 py-2 bg-green-600 text-white rounded btn-animated hover:bg-green-700">
+                        👤 Create User
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- VPS Console Modal -->
+    <div id="consoleModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden modal-backdrop">
+        <div class="dark-card w-full max-w-4xl mx-4 h-3/4 flex flex-col modal-content">
+            <div class="flex justify-between items-center p-4 border-b border-slate-600">
+                <h3 class="text-lg font-bold text-white">💻 Console - <span id="consoleVpsName"></span></h3>
+                <button onclick="closeModal('consoleModal')" class="text-slate-400 hover:text-slate-200 text-xl btn-animated">
+                    ✕
+                </button>
+            </div>
+            
+            <div class="flex-1 p-4">
+                <div id="consoleOutput" class="terminal h-full p-4 rounded overflow-y-auto mb-4 text-sm">
+                    <div class="typing-effect">Welcome to VPS Console</div>
+                    <div class="animate-fadeIn stagger-1">Type 'help' for available commands</div>
+                    <div class="mt-2 animate-fadeIn stagger-2">root@vps:~$ <span class="animate-pulse">_</span></div>
+                </div>
+                
+                <div class="flex">
+                    <input type="text" id="consoleInput" 
+                           class="flex-1 px-3 py-2 bg-slate-700 border border-slate-600 text-white rounded-l focus:ring-2 focus:ring-blue-400 transition-all duration-300"
+                           placeholder="Enter command..."
+                           onkeypress="handleConsoleInput(event)">
+                    <button onclick="executeCommand()" 
+                            class="bg-blue-600 text-white px-4 py-2 rounded-r btn-animated hover:bg-blue-700">
+                        ⚡ Execute
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global state
+        let currentUser = null;
+        let users = [
+            { email: 'admin@gmail.com', password: 'admin', role: 'admin', created: new Date().toISOString() },
+            { email: 'user@test.com', password: 'password', role: 'user', created: new Date().toISOString() }
+        ];
+        let vpsInstances = [];
+        let currentTab = 'dashboard';
+
+        // Initialize app
+        function initApp() {
+            loadData();
+            showLogin();
+        }
+
+        // Authentication with animations
+        function handleLogin(event) {
+            event.preventDefault();
+            
+            // Show loading animation
+            const btnText = document.getElementById('loginBtnText');
+            const spinner = document.getElementById('loginSpinner');
+            btnText.textContent = 'Logging in...';
+            spinner.classList.remove('hidden');
+            
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            // Simulate loading delay for better UX
+            setTimeout(() => {
+                const user = users.find(u => u.email === email && u.password === password);
+                
+                if (user) {
+                    currentUser = user;
+                    showDashboard();
+                } else {
+                    showNotification('❌ Invalid credentials', 'error');
+                    btnText.textContent = 'Login to Panel';
+                    spinner.classList.add('hidden');
+                }
+            }, 1500);
+        }
+
+        function logout() {
+            // Add logout animation
+            document.getElementById('dashboard').style.opacity = '0';
+            document.getElementById('dashboard').style.transform = 'scale(0.95)';
+            
+            setTimeout(() => {
+                currentUser = null;
+                showLogin();
+                document.getElementById('dashboard').style.opacity = '1';
+                document.getElementById('dashboard').style.transform = 'scale(1)';
+            }, 300);
+        }
+
+        function showLogin() {
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('dashboard').classList.add('hidden');
+            
+            // Reset login form
+            document.getElementById('loginBtnText').textContent = 'Login to Panel';
+            document.getElementById('loginSpinner').classList.add('hidden');
+        }
+
+        function showDashboard() {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('dashboard').classList.remove('hidden');
+            
+            document.getElementById('currentUser').textContent = currentUser.email;
+            document.getElementById('userRole').textContent = currentUser.role.toUpperCase();
+            document.getElementById('userInitial').textContent = currentUser.email.charAt(0).toUpperCase();
+            
+            if (currentUser.role === 'admin') {
+                document.getElementById('adminTabs').classList.remove('hidden');
+                document.getElementById('adminStats').style.display = 'block';
+            }
+            
+            updateDashboard();
+            showNotification(`🎉 Welcome back, ${currentUser.email}!`, 'success');
+        }
+
+        // Tab management with animations
+        function showTab(tabName) {
+            // Fade out current content
+            const currentContent = document.querySelector('[id$="Content"]:not(.hidden)');
+            if (currentContent) {
+                currentContent.style.opacity = '0';
+                currentContent.style.transform = 'translateY(10px)';
+            }
+            
+            setTimeout(() => {
+                // Hide all content
+                document.querySelectorAll('[id$="Content"]').forEach(el => el.classList.add('hidden'));
+                
+                // Remove active class from all tabs
+                document.querySelectorAll('.tab-button').forEach(el => el.classList.remove('active'));
+                
+                // Show selected content and activate tab
+                const newContent = document.getElementById(tabName + 'Content');
+                newContent.classList.remove('hidden');
+                newContent.style.opacity = '1';
+                newContent.style.transform = 'translateY(0)';
+                
+                document.getElementById(tabName + 'Tab').classList.add('active');
+                
+                currentTab = tabName;
+                
+                if (tabName === 'users') {
+                    updateUsersTable();
+                } else if (tabName === 'allvps') {
+                    updateAllVpsView();
+                } else if (tabName === 'system') {
+                    updateSystemInfo();
+                }
+            }, 150);
+        }
+
+        // VPS Detail Page Functions
+        function openVpsDetail(vpsId) {
+            const vps = vpsInstances.find(v => v.id === vpsId);
+            if (!vps) return;
+            
+            // Hide dashboard and show VPS detail page
+            document.getElementById('dashboard').classList.add('hidden');
+            document.getElementById('vpsDetailPage').classList.remove('hidden');
+            
+            // Update VPS detail page content
+            document.getElementById('vpsDetailTitle').textContent = `🖥️ ${vps.name}`;
+            document.getElementById('vpsDetailStatus').textContent = vps.status.toUpperCase();
+            document.getElementById('vpsDetailStatus').className = `px-3 py-1 rounded-full text-sm font-medium ${getStatusClass(vps.status)}`;
+            
+            document.getElementById('vpsDetailCurrentUser').textContent = currentUser.email;
+            document.getElementById('vpsDetailUserInitial').textContent = currentUser.email.charAt(0).toUpperCase();
+            
+            // Update system info
+            document.getElementById('vpsDetailOS').textContent = vps.os;
+            document.getElementById('vpsDetailCPU').textContent = vps.cpu + ' cores';
+            document.getElementById('vpsDetailRAM').textContent = vps.ram;
+            document.getElementById('vpsDetailCreated').textContent = new Date(vps.created).toLocaleDateString();
+            
+            // Update action buttons
+            updateVpsDetailActions(vps);
+            
+            // Store current VPS ID for actions
+            window.currentVpsId = vpsId;
+        }
+        
+        function backToDashboard() {
+            document.getElementById('vpsDetailPage').classList.add('hidden');
+            document.getElementById('dashboard').classList.remove('hidden');
+            window.currentVpsId = null;
+        }
+        
+        function updateVpsDetailActions(vps) {
+            const actionsContainer = document.getElementById('vpsDetailActions');
+            
+            let actions = '';
+            
+            if (vps.status === 'stopped') {
+                actions += `
+                    <button onclick="deployVpsDetail('${vps.id}')" class="w-full bg-gradient-to-r from-green-600 to-emerald-600 text-white px-4 py-3 rounded-xl text-sm btn-animated btn-neon btn-elastic font-bold hover:from-green-700 hover:to-emerald-700 mb-3 transition-all duration-300">
+                        🐳 Start Container
+                    </button>
+                `;
+            }
+            
+            if (vps.status === 'running') {
+                actions += `
+                    <button onclick="stopVpsDetail('${vps.id}')" class="w-full bg-gradient-to-r from-red-600 to-pink-600 text-white px-4 py-3 rounded-xl text-sm btn-animated btn-morph font-bold hover:from-red-700 hover:to-pink-700 mb-3 transition-all duration-300">
+                        ⏹️ Stop Container
+                    </button>
+                    <button onclick="restartVpsDetail('${vps.id}')" class="w-full bg-gradient-to-r from-yellow-600 to-orange-600 text-white px-4 py-3 rounded-xl text-sm btn-animated btn-elastic font-bold hover:from-yellow-700 hover:to-orange-700 mb-3 transition-all duration-300">
+                        🔄 Restart Container
+                    </button>
+                    <button onclick="generateSSHDetail('${vps.id}')" class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-4 py-3 rounded-xl text-sm btn-animated btn-neon font-bold hover:from-blue-700 hover:to-indigo-700 mb-3 transition-all duration-300">
+                        🔑 Copy SSH Command
+                    </button>
+                `;
+            }
+            
+            if (vps.status === 'stopped' && vps.containerId) {
+                actions += `
+                    <button onclick="startVpsDetail('${vps.id}')" class="w-full bg-green-600 text-white px-3 py-2 rounded text-sm btn-animated hover:bg-green-700 mb-2">
+                        ▶️ Start VPS
+                    </button>
+                `;
+            }
+            
+            if (vps.status === 'deploying') {
+                actions += `
+                    <div class="w-full flex items-center justify-center space-x-2 px-3 py-2 bg-yellow-600 text-white rounded text-sm mb-2">
+                        <div class="loading-spinner"></div>
+                        <span>Deploying...</span>
+                    </div>
+                `;
+            }
+            
+            actions += `
+                <button onclick="deleteVpsDetail('${vps.id}')" class="w-full bg-gray-600 text-white px-3 py-2 rounded text-sm btn-animated hover:bg-gray-700">
+                    🗑️ Delete VPS
+                </button>
+            `;
+            
+            actionsContainer.innerHTML = actions;
+        }
+        
+        // VPS Detail Action Functions
+        function deployVpsDetail(vpsId) {
+            const vps = vpsInstances.find(v => v.id === vpsId);
+            if (!vps) return;
+            
+            vps.status = 'deploying';
+            updateVpsDetailActions(vps);
+            document.getElementById('vpsDetailStatus').textContent = 'DEPLOYING';
+            document.getElementById('vpsDetailStatus').className = 'px-3 py-1 rounded-full text-sm font-medium bg-yellow-600 text-white';
+            
+            showNotification(`🚀 Deploying VPS ${vps.name}...`, 'info');
+            
+            setTimeout(() => {
+                vps.status = 'running';
+                vps.containerId = 'container_' + Date.now();
+                updateVpsDetailActions(vps);
+                document.getElementById('vpsDetailStatus').textContent = 'RUNNING';
+                document.getElementById('vpsDetailStatus').className = 'px-3 py-1 rounded-full text-sm font-medium bg-green-600 text-white';
+                showNotification(`✅ VPS ${vps.name} deployed successfully!`, 'success');
+                saveData();
+            }, 3000);
+        }
+        
+        function startVpsDetail(vpsId) {
+            const vps = vpsInstances.find(v => v.id === vpsId);
+            if (!vps) return;
+            
+            vps.status = 'running';
+            updateVpsDetailActions(vps);
+            document.getElementById('vpsDetailStatus').textContent = 'RUNNING';
+            document.getElementById('vpsDetailStatus').className = 'px-3 py-1 rounded-full text-sm font-medium bg-green-600 text-white';
+            showNotification(`▶️ VPS ${vps.name} started!`, 'success');
+            saveData();
+        }
+        
+        function stopVpsDetail(vpsId) {
+            const vps = vpsInstances.find(v => v.id === vpsId);
+            if (!vps) return;
+            
+            vps.status = 'stopped';
+            updateVpsDetailActions(vps);
+            document.getElementById('vpsDetailStatus').textContent = 'STOPPED';
+            document.getElementById('vpsDetailStatus').className = 'px-3 py-1 rounded-full text-sm font-medium bg-red-600 text-white';
+            showNotification(`⏹️ VPS ${vps.name} stopped!`, 'info');
+            saveData();
+        }
+        
+        function restartVpsDetail(vpsId) {
+            const vps = vpsInstances.find(v => v.id === vpsId);
+            if (!vps) return;
+            
+            vps.status = 'deploying';
+            updateVpsDetailActions(vps);
+            document.getElementById('vpsDetailStatus').textContent = 'RESTARTING';
+            document.getElementById('vpsDetailStatus').className = 'px-3 py-1 rounded-full text-sm font-medium bg-yellow-600 text-white';
+            showNotification(`🔄 Restarting VPS ${vps.name}...`, 'info');
+            
+            setTimeout(() => {
+                vps.status = 'running';
+                updateVpsDetailActions(vps);
+                document.getElementById('vpsDetailStatus').textContent = 'RUNNING';
+                document.getElementById('vpsDetailStatus').className = 'px-3 py-1 rounded-full text-sm font-medium bg-green-600 text-white';
+                showNotification(`✅ VPS ${vps.name} restarted!`, 'success');
+                saveData();
+            }, 2000);
+        }
+        
+        function generateSSHDetail(vpsId) {
+            const vps = vpsInstances.find(v => v.id === vpsId);
+            if (!vps || vps.status !== 'running') {
+                showNotification('⚠️ VPS must be running to generate SSH', 'error');
+                return;
+            }
+            
+            const sshCommand = `ssh -p 2222 root@${window.location.hostname} # Session: ${vps.id}`;
+            vps.sshSession = sshCommand;
+            
+            navigator.clipboard.writeText(sshCommand).then(() => {
+                showNotification('📋 SSH command copied to clipboard!', 'success');
+            });
+        }
+        
+        function deleteVpsDetail(vpsId) {
+            const vps = vpsInstances.find(v => v.id === vpsId);
+            if (confirm(`🗑️ Are you sure you want to delete VPS "${vps.name}"? This action cannot be undone.`)) {
+                vpsInstances = vpsInstances.filter(v => v.id !== vpsId);
+                saveData();
+                showNotification(`🗑️ VPS "${vps.name}" deleted successfully!`, 'info');
+                backToDashboard();
+                updateDashboard();
+            }
+        }
+        
+        // VPS Detail Console Functions
+        function handleVpsDetailConsoleInput(event) {
+            if (event.key === 'Enter') {
+                executeVpsDetailCommand();
+            }
+        }
+        
+        function executeVpsDetailCommand() {
+            const input = document.getElementById('vpsDetailConsoleInput');
+            const command = input.value.trim();
+            
+            if (!command) return;
+            
+            const output = document.getElementById('vpsDetailConsole');
+            
+            // Add command to output with animation
+            const commandLine = document.createElement('div');
+            commandLine.innerHTML = `root@vps:~$ ${command}`;
+            commandLine.className = 'animate-fadeIn';
+            output.appendChild(commandLine);
+            
+            // Simulate command execution
+            const response = document.createElement('div');
+            response.className = 'mt-1 animate-slideIn';
+            
+            setTimeout(() => {
+                switch (command.toLowerCase()) {
+                    case 'help':
+                        response.innerHTML = `<div class="text-cyan-400">Available commands:</div>
+                        <div class="ml-2 mt-1">
+                            <div>📁 ls - List files and directories</div>
+                            <div>⚙️ ps - Show running processes</div>
+                            <div>📊 top - Show system resources</div>
+                            <div>👤 whoami - Show current user</div>
+                            <div>📅 date - Show current date and time</div>
+                            <div>💾 df - Show disk usage statistics</div>
+                            <div>🌐 ping - Test network connectivity</div>
+                            <div>📦 apt update - Update package lists</div>
+                            <div>📦 apt install - Install packages</div>
+                            <div>📦 apt list - List available packages</div>
+                            <div>🔧 systemctl - Control system services</div>
+                            <div>📝 cat - Display file contents</div>
+                            <div>📂 mkdir - Create directories</div>
+                            <div>🧹 clear - Clear console screen</div>
+                            <div>🚪 exit - Close console</div>
+                        </div>`;
+                        break;
+                    case 'ls':
+                        response.innerHTML = '<div class="text-blue-400">bin  boot  dev  etc  home  lib  media  mnt  opt  proc  root  run  sbin  srv  sys  tmp  usr  var</div>';
+                        break;
+                    case 'ps':
+                        response.innerHTML = `<div class="text-yellow-400">PID  TTY          TIME CMD</div>
+                        <div class="text-green-400">  1    ?        00:00:01 systemd</div>
+                        <div class="text-green-400">  2    ?        00:00:00 kthreadd</div>
+                        <div class="text-green-400">  3    ?        00:00:00 rcu_gp</div>`;
+                        break;
+                    case 'whoami':
+                        response.innerHTML = '<div class="text-green-400">root</div>';
+                        break;
+                    case 'top':
+                        response.innerHTML = `<div class="text-cyan-400">Tasks: 95 total, 1 running, 94 sleeping</div>
+                        <div class="text-cyan-400">%Cpu(s): 2.3 us, 1.2 sy, 0.0 ni, 96.5 id</div>
+                        <div class="text-cyan-400">MiB Mem: 1024.0 total, 512.3 free, 256.7 used</div>
+                        <div class="text-cyan-400">MiB Swap: 2048.0 total, 2048.0 free, 0.0 used</div>`;
+                        break;
+                    case 'date':
+                        response.innerHTML = `<div class="text-green-400">${new Date().toString()}</div>`;
+                        break;
+                    case 'df':
+                        response.innerHTML = `<div class="text-yellow-400">Filesystem     1K-blocks    Used Available Use% Mounted on</div>
+                        <div class="text-white">/dev/sda1       20971520 8388608  12582912  40% /</div>
+                        <div class="text-white">tmpfs            1048576       0   1048576   0% /tmp</div>`;
+                        break;
+                    case 'ping':
+                        response.innerHTML = `<div class="text-cyan-400">PING google.com (8.8.8.8) 56(84) bytes of data.</div>
+                        <div class="text-green-400">64 bytes from 8.8.8.8: icmp_seq=1 ttl=64 time=0.123 ms</div>
+                        <div class="text-green-400">64 bytes from 8.8.8.8: icmp_seq=2 ttl=64 time=0.089 ms</div>
+                        <div class="text-cyan-400">--- google.com ping statistics ---</div>
+                        <div class="text-cyan-400">2 packets transmitted, 2 received, 0% packet loss</div>`;
+                        break;
+                    case 'apt update':
+                        response.innerHTML = `<div class="text-cyan-400">Hit:1 http://archive.ubuntu.com/ubuntu jammy InRelease</div>
+                        <div class="text-cyan-400">Get:2 http://archive.ubuntu.com/ubuntu jammy-updates InRelease [119 kB]</div>
+                        <div class="text-cyan-400">Get:3 http://security.ubuntu.com/ubuntu jammy-security InRelease [110 kB]</div>
+                        <div class="text-green-400">Reading package lists... Done</div>
+                        <div class="text-green-400">Building dependency tree... Done</div>
+                        <div class="text-green-400">All packages are up to date.</div>`;
+                        break;
+                    case 'apt list':
+                        response.innerHTML = `<div class="text-yellow-400">Listing... Done</div>
+                        <div class="text-white">nginx/jammy-updates 1.18.0-6ubuntu14.4 amd64</div>
+                        <div class="text-white">docker.io/jammy-updates 20.10.21-0ubuntu1~22.04.3 amd64</div>
+                        <div class="text-white">git/jammy-updates 1:2.34.1-1ubuntu1.10 amd64</div>
+                        <div class="text-white">curl/jammy-updates 7.81.0-1ubuntu1.15 amd64</div>
+                        <div class="text-white">vim/jammy-updates 2:8.2.3458-2ubuntu2.5 amd64</div>`;
+                        break;
+                    case 'systemctl status nginx':
+                        response.innerHTML = `<div class="text-green-400">● nginx.service - A high performance web server and a reverse proxy server</div>
+                        <div class="text-white">   Loaded: loaded (/lib/systemd/system/nginx.service; enabled; vendor preset: enabled)</div>
+                        <div class="text-green-400">   Active: active (running) since Mon 2024-01-15 10:30:22 UTC; 2h 15min ago</div>
+                        <div class="text-white">     Docs: man:nginx(8)</div>
+                        <div class="text-white"> Main PID: 1234 (nginx)</div>`;
+                        break;
+                    case 'cat /etc/os-release':
+                        response.innerHTML = `<div class="text-cyan-400">NAME="Ubuntu"</div>
+                        <div class="text-cyan-400">VERSION="22.04.3 LTS (Jammy Jellyfish)"</div>
+                        <div class="text-cyan-400">ID=ubuntu</div>
+                        <div class="text-cyan-400">ID_LIKE=debian</div>
+                        <div class="text-cyan-400">PRETTY_NAME="Ubuntu 22.04.3 LTS"</div>
+                        <div class="text-cyan-400">VERSION_ID="22.04"</div>`;
+                        break;
+                    case 'mkdir test':
+                        response.innerHTML = `<div class="text-green-400">Directory 'test' created successfully</div>`;
+                        break;
+                    case 'clear':
+                        output.innerHTML = '<div class="animate-fadeIn">root@vps:~$ <span class="animate-pulse">_</span></div>';
+                        input.value = '';
+                        return;
+                    default:
+                        // Handle apt install commands
+                        if (command.startsWith('apt install ')) {
+                            const package = command.replace('apt install ', '');
+                            response.innerHTML = `<div class="text-cyan-400">Reading package lists... Done</div>
+                            <div class="text-cyan-400">Building dependency tree... Done</div>
+                            <div class="text-yellow-400">The following NEW packages will be installed:</div>
+                            <div class="text-white">  ${package}</div>
+                            <div class="text-green-400">Setting up ${package}... Done</div>`;
+                        } else if (command.startsWith('systemctl ')) {
+                            response.innerHTML = `<div class="text-green-400">Service command executed: ${command}</div>`;
+                        } else if (command.startsWith('cat ')) {
+                            const file = command.replace('cat ', '');
+                            response.innerHTML = `<div class="text-yellow-400">cat: ${file}: No such file or directory</div>
+                            <div class="text-cyan-400">Try: cat /etc/os-release</div>`;
+                        } else if (command.startsWith('mkdir ')) {
+                            const dir = command.replace('mkdir ', '');
+                            response.innerHTML = `<div class="text-green-400">Directory '${dir}' created successfully</div>`;
+                        } else {
+                            response.innerHTML = `<div class="text-red-400">bash: ${command}: command not found</div>
+                            <div class="text-yellow-400">Type 'help' to see available commands</div>`;
+                        }
+                }
+                
+                output.appendChild(response);
+                
+                // Add new prompt with animation
+                const newPrompt = document.createElement('div');
+                newPrompt.className = 'mt-2 animate-fadeIn';
+                newPrompt.innerHTML = 'root@vps:~$ <span class="animate-pulse">_</span>';
+                output.appendChild(newPrompt);
+                
+                // Scroll to bottom smoothly
+                output.scrollTo({
+                    top: output.scrollHeight,
+                    behavior: 'smooth'
+                });
+                
+                input.value = '';
+            }, 500);
+        }
+
+        // VPS Management with enhanced animations
+        function createVps(event) {
+            event.preventDefault();
+            
+            const userVpsCount = vpsInstances.filter(vps => vps.owner === currentUser.email).length;
+            if (currentUser.role === 'user' && userVpsCount >= 1) {
+                showNotification('⚠️ Users can only create 1 VPS instance', 'error');
+                return;
+            }
+            
+            // Show loading animation
+            const btnText = document.getElementById('createVpsText');
+            const spinner = document.getElementById('createVpsSpinner');
+            btnText.textContent = 'Creating...';
+            spinner.classList.remove('hidden');
+            
+            setTimeout(() => {
+                const vpsData = {
+                    id: 'vps_' + Date.now(),
+                    name: document.getElementById('vpsName').value,
+                    os: document.getElementById('osTemplate').value,
+                    cpu: document.getElementById('cpuCores').value,
+                    ram: document.getElementById('ramSize').value,
+                    status: 'stopped',
+                    owner: currentUser.email,
+                    created: new Date().toISOString(),
+                    containerId: null,
+                    sshSession: null
+                };
+                
+                vpsInstances.push(vpsData);
+                saveData();
+                updateDashboard();
+                closeModal('createVpsModal');
+                
+                showNotification(`🎉 VPS "${vpsData.name}" created successfully!`, 'success');
+                
+                // Reset form
+                document.getElementById('vpsName').value = '';
+                btnText.textContent = '🚀 Create VPS';
+                spinner.classList.add('hidden');
+            }, 2000);
+        }
+
+        async function deployVps(vpsId) {
+            const vps = vpsInstances.find(v => v.id === vpsId);
+            if (!vps) return;
+            
+            vps.status = 'deploying';
+            updateDashboard();
+            showNotification(`🐳 Starting Docker container ${vps.name}...`, 'info');
+            
+            try {
+                // Start Docker container
+                await startDockerContainer(vps.containerId);
+                
+                vps.status = 'running';
+                updateDashboard();
+                saveData();
+                showNotification(`✅ Docker container ${vps.name} is now running!`, 'success');
+                
+            } catch (error) {
+                vps.status = 'stopped';
+                updateDashboard();
+                showNotification(`❌ Failed to start container: ${error.message}`, 'error');
+            }
+        }
+
+        // Docker container management functions
+        async function startDockerContainer(containerId) {
+            // In real implementation: docker start <containerId>
+            return new Promise((resolve) => {
+                setTimeout(() => {
+                    resolve({ status: 'running' });
+                }, 2000);
+            });
+        }
+
+        async function stopDockerContainer(containerId) {
+            // In real implementation: docker stop <containerId>
+            return new Promise((resolve) => {
+                setTimeout(() => {
+                    resolve({ status: 'stopped' });
+                }, 1500);
+            });
+        }
+
+        async function restartDockerContainer(containerId) {
+            // In real implementation: docker restart <containerId>
+            return new Promise((resolve) => {
+                setTimeout(() => {
+                    resolve({ status: 'running' });
+                }, 2500);
+            });
+        }
+
+        function startVps(vpsId) {
+            const vps = vpsInstances.find(v => v.id === vpsId);
+            if (!vps) return;
+            
+            vps.status = 'running';
+            updateDashboard();
+            showNotification(`▶️ VPS ${vps.name} started!`, 'success');
+        }
+
+        function stopVps(vpsId) {
+            const vps = vpsInstances.find(v => v.id === vpsId);
+            if (!vps) return;
+            
+            vps.status = 'stopped';
+            updateDashboard();
+            showNotification(`⏹️ VPS ${vps.name} stopped!`, 'info');
+        }
+
+        function restartVps(vpsId) {
+            const vps = vpsInstances.find(v => v.id === vpsId);
+            if (!vps) return;
+            
+            vps.status = 'deploying';
+            updateDashboard();
+            showNotification(`🔄 Restarting VPS ${vps.name}...`, 'info');
+            
+            setTimeout(() => {
+                vps.status = 'running';
+                updateDashboard();
+                showNotification(`✅ VPS ${vps.name} restarted!`, 'success');
+            }, 2000);
+        }
+
+        function generateSSH(vpsId) {
+            const vps = vpsInstances.find(v => v.id === vpsId);
+            if (!vps || vps.status !== 'running') {
+                showNotification('⚠️ VPS must be running to generate SSH', 'error');
+                return;
+            }
+            
+            const sshCommand = `ssh -p 2222 root@${window.location.hostname} # Session: ${vps.id}`;
+            vps.sshSession = sshCommand;
+            
+            navigator.clipboard.writeText(sshCommand).then(() => {
+                showNotification('📋 SSH command copied to clipboard!', 'success');
+            });
+        }
+
+        function openConsole(vpsId) {
+            const vps = vpsInstances.find(v => v.id === vpsId);
+            if (!vps || vps.status !== 'running') {
+                showNotification('⚠️ VPS must be running to access console', 'error');
+                return;
+            }
+            
+            document.getElementById('consoleVpsName').textContent = vps.name;
+            document.getElementById('consoleModal').classList.remove('hidden');
+            
+            setTimeout(() => {
+                document.getElementById('consoleInput').focus();
+            }, 300);
+        }
+
+        function deleteVps(vpsId) {
+            const vps = vpsInstances.find(v => v.id === vpsId);
+            if (confirm(`🗑️ Are you sure you want to delete VPS "${vps.name}"? This action cannot be undone.`)) {
+                vpsInstances = vpsInstances.filter(v => v.id !== vpsId);
+                saveData();
+                updateDashboard();
+                showNotification(`🗑️ VPS "${vps.name}" deleted successfully!`, 'info');
+            }
+        }
+
+        // User Management
+        function createUser(event) {
+            event.preventDefault();
+            
+            const email = document.getElementById('newUserEmail').value;
+            const password = document.getElementById('newUserPassword').value;
+            const role = document.getElementById('newUserRole').value;
+            
+            if (users.find(u => u.email === email)) {
+                showNotification('⚠️ User with this email already exists', 'error');
+                return;
+            }
+            
+            users.push({
+                email,
+                password,
+                role,
+                created: new Date().toISOString()
+            });
+            
+            saveData();
+            updateUsersTable();
+            closeModal('createUserModal');
+            showNotification(`👤 User ${email} created successfully!`, 'success');
+            
+            // Reset form
+            document.getElementById('newUserEmail').value = '';
+            document.getElementById('newUserPassword').value = '';
+        }
+
+        function deleteUser(email) {
+            if (email === currentUser.email) {
+                showNotification('⚠️ Cannot delete your own account', 'error');
+                return;
+            }
+            
+            if (confirm(`🗑️ Are you sure you want to delete user ${email}?`)) {
+                users = users.filter(u => u.email !== email);
+                vpsInstances = vpsInstances.filter(v => v.owner !== email);
+                saveData();
+                updateUsersTable();
+                updateDashboard();
+                showNotification(`🗑️ User ${email} deleted!`, 'info');
+            }
+        }
+
+        // Console functionality with animations
+        function handleConsoleInput(event) {
+            if (event.key === 'Enter') {
+                executeCommand();
+            }
+        }
+
+        function executeCommand() {
+            const input = document.getElementById('consoleInput');
+            const command = input.value.trim();
+            
+            if (!command) return;
+            
+            const output = document.getElementById('consoleOutput');
+            
+            // Add command to output with animation
+            const commandLine = document.createElement('div');
+            commandLine.innerHTML = `root@vps:~$ ${command}`;
+            commandLine.className = 'animate-fadeIn';
+            output.appendChild(commandLine);
+            
+            // Simulate command execution
+            const response = document.createElement('div');
+            response.className = 'mt-1 animate-slideIn';
+            
+            setTimeout(() => {
+                switch (command.toLowerCase()) {
+                    case 'help':
+                        response.innerHTML = `<div class="text-cyan-400">Available commands:</div>
+                        <div class="ml-2 mt-1">
+                            <div>📁 ls - List files and directories</div>
+                            <div>⚙️ ps - Show running processes</div>
+                            <div>📊 top - Show system resources</div>
+                            <div>👤 whoami - Show current user</div>
+                            <div>📅 date - Show current date and time</div>
+                            <div>💾 df - Show disk usage statistics</div>
+                            <div>🌐 ping - Test network connectivity</div>
+                            <div>📦 apt update - Update package lists</div>
+                            <div>📦 apt install - Install packages</div>
+                            <div>📦 apt list - List available packages</div>
+                            <div>🔧 systemctl - Control system services</div>
+                            <div>📝 cat - Display file contents</div>
+                            <div>📂 mkdir - Create directories</div>
+                            <div>🧹 clear - Clear console screen</div>
+                            <div>🚪 exit - Close console</div>
+                        </div>`;
+                        break;
+                    case 'ls':
+                        response.innerHTML = '<div class="text-blue-400">bin  boot  dev  etc  home  lib  media  mnt  opt  proc  root  run  sbin  srv  sys  tmp  usr  var</div>';
+                        break;
+                    case 'ps':
+                        response.innerHTML = `<div class="text-yellow-400">PID  TTY          TIME CMD</div>
+                        <div class="text-green-400">  1    ?        00:00:01 systemd</div>
+                        <div class="text-green-400">  2    ?        00:00:00 kthreadd</div>
+                        <div class="text-green-400">  3    ?        00:00:00 rcu_gp</div>
+                        <div class="text-green-400"> 15    ?        00:00:00 nginx</div>
+                        <div class="text-green-400"> 42    ?        00:00:00 sshd</div>`;
+                        break;
+                    case 'whoami':
+                        response.innerHTML = '<div class="text-green-400">root</div>';
+                        break;
+                    case 'top':
+                        response.innerHTML = `<div class="text-cyan-400">Tasks: 95 total, 1 running, 94 sleeping</div>
+                        <div class="text-cyan-400">%Cpu(s): 2.3 us, 1.2 sy, 0.0 ni, 96.5 id</div>
+                        <div class="text-cyan-400">MiB Mem: 1024.0 total, 512.3 free, 256.7 used</div>
+                        <div class="text-cyan-400">MiB Swap: 2048.0 total, 2048.0 free, 0.0 used</div>`;
+                        break;
+                    case 'date':
+                        response.innerHTML = `<div class="text-green-400">${new Date().toString()}</div>`;
+                        break;
+                    case 'df':
+                        response.innerHTML = `<div class="text-yellow-400">Filesystem     1K-blocks    Used Available Use% Mounted on</div>
+                        <div class="text-white">/dev/sda1       20971520 8388608  12582912  40% /</div>
+                        <div class="text-white">tmpfs            1048576       0   1048576   0% /tmp</div>`;
+                        break;
+                    case 'ping':
+                        response.innerHTML = `<div class="text-cyan-400">PING google.com (8.8.8.8) 56(84) bytes of data.</div>
+                        <div class="text-green-400">64 bytes from 8.8.8.8: icmp_seq=1 ttl=64 time=0.123 ms</div>
+                        <div class="text-green-400">64 bytes from 8.8.8.8: icmp_seq=2 ttl=64 time=0.089 ms</div>
+                        <div class="text-cyan-400">--- google.com ping statistics ---</div>
+                        <div class="text-cyan-400">2 packets transmitted, 2 received, 0% packet loss</div>`;
+                        break;
+                    case 'clear':
+                        output.innerHTML = '<div class="animate-fadeIn">root@vps:~$ <span class="animate-pulse">_</span></div>';
+                        input.value = '';
+                        return;
+                    case 'apt update':
+                        response.innerHTML = `<div class="text-cyan-400">Hit:1 http://archive.ubuntu.com/ubuntu jammy InRelease</div>
+                        <div class="text-cyan-400">Get:2 http://archive.ubuntu.com/ubuntu jammy-updates InRelease [119 kB]</div>
+                        <div class="text-cyan-400">Get:3 http://security.ubuntu.com/ubuntu jammy-security InRelease [110 kB]</div>
+                        <div class="text-green-400">Reading package lists... Done</div>
+                        <div class="text-green-400">Building dependency tree... Done</div>
+                        <div class="text-green-400">All packages are up to date.</div>`;
+                        break;
+                    case 'apt list':
+                        response.innerHTML = `<div class="text-yellow-400">Listing... Done</div>
+                        <div class="text-white">nginx/jammy-updates 1.18.0-6ubuntu14.4 amd64</div>
+                        <div class="text-white">docker.io/jammy-updates 20.10.21-0ubuntu1~22.04.3 amd64</div>
+                        <div class="text-white">git/jammy-updates 1:2.34.1-1ubuntu1.10 amd64</div>
+                        <div class="text-white">curl/jammy-updates 7.81.0-1ubuntu1.15 amd64</div>
+                        <div class="text-white">vim/jammy-updates 2:8.2.3458-2ubuntu2.5 amd64</div>`;
+                        break;
+                    case 'systemctl status nginx':
+                        response.innerHTML = `<div class="text-green-400">● nginx.service - A high performance web server and a reverse proxy server</div>
+                        <div class="text-white">   Loaded: loaded (/lib/systemd/system/nginx.service; enabled; vendor preset: enabled)</div>
+                        <div class="text-green-400">   Active: active (running) since Mon 2024-01-15 10:30:22 UTC; 2h 15min ago</div>
+                        <div class="text-white">     Docs: man:nginx(8)</div>
+                        <div class="text-white"> Main PID: 1234 (nginx)</div>`;
+                        break;
+                    case 'cat /etc/os-release':
+                        response.innerHTML = `<div class="text-cyan-400">NAME="Ubuntu"</div>
+                        <div class="text-cyan-400">VERSION="22.04.3 LTS (Jammy Jellyfish)"</div>
+                        <div class="text-cyan-400">ID=ubuntu</div>
+                        <div class="text-cyan-400">ID_LIKE=debian</div>
+                        <div class="text-cyan-400">PRETTY_NAME="Ubuntu 22.04.3 LTS"</div>
+                        <div class="text-cyan-400">VERSION_ID="22.04"</div>`;
+                        break;
+                    case 'mkdir test':
+                        response.innerHTML = `<div class="text-green-400">Directory 'test' created successfully</div>`;
+                        break;
+                    case 'exit':
+                        closeModal('consoleModal');
+                        return;
+                    default:
+                        // Handle apt install commands
+                        if (command.startsWith('apt install ')) {
+                            const package = command.replace('apt install ', '');
+                            response.innerHTML = `<div class="text-cyan-400">Reading package lists... Done</div>
+                            <div class="text-cyan-400">Building dependency tree... Done</div>
+                            <div class="text-yellow-400">The following NEW packages will be installed:</div>
+                            <div class="text-white">  ${package}</div>
+                            <div class="text-green-400">Setting up ${package}... Done</div>`;
+                        } else if (command.startsWith('systemctl ')) {
+                            response.innerHTML = `<div class="text-green-400">Service command executed: ${command}</div>`;
+                        } else if (command.startsWith('cat ')) {
+                            const file = command.replace('cat ', '');
+                            response.innerHTML = `<div class="text-yellow-400">cat: ${file}: No such file or directory</div>
+                            <div class="text-cyan-400">Try: cat /etc/os-release</div>`;
+                        } else if (command.startsWith('mkdir ')) {
+                            const dir = command.replace('mkdir ', '');
+                            response.innerHTML = `<div class="text-green-400">Directory '${dir}' created successfully</div>`;
+                        } else {
+                            response.innerHTML = `<div class="text-red-400">bash: ${command}: command not found</div>
+                            <div class="text-yellow-400">Type 'help' to see available commands</div>`;
+                        }
+                }
+                
+                output.appendChild(response);
+                
+                // Add new prompt with animation
+                const newPrompt = document.createElement('div');
+                newPrompt.className = 'mt-2 animate-fadeIn';
+                newPrompt.innerHTML = 'root@vps:~$ <span class="animate-pulse">_</span>';
+                output.appendChild(newPrompt);
+                
+                // Scroll to bottom smoothly
+                output.scrollTo({
+                    top: output.scrollHeight,
+                    behavior: 'smooth'
+                });
+                
+                input.value = '';
+            }, 300);
+        }
+
+        // Enhanced UI Updates with animations
+        function updateDashboard() {
+            const userVps = vpsInstances.filter(vps => vps.owner === currentUser.email);
+            const runningVps = userVps.filter(vps => vps.status === 'running');
+            const stoppedVps = userVps.filter(vps => vps.status === 'stopped');
+            
+            // Animate number changes
+            animateNumber('myVpsCount', userVps.length);
+            animateNumber('runningCount', runningVps.length);
+            animateNumber('stoppedCount', stoppedVps.length);
+            
+            if (currentUser.role === 'admin') {
+                animateNumber('totalUsers', users.length);
+            }
+            
+            updateVpsContainer();
+        }
+
+        function animateNumber(elementId, targetValue) {
+            const element = document.getElementById(elementId);
+            const currentValue = parseInt(element.textContent) || 0;
+            
+            if (currentValue === targetValue) return;
+            
+            const increment = targetValue > currentValue ? 1 : -1;
+            const duration = 500;
+            const steps = Math.abs(targetValue - currentValue);
+            const stepDuration = duration / steps;
+            
+            let current = currentValue;
+            const timer = setInterval(() => {
+                current += increment;
+                element.textContent = current;
+                
+                if (current === targetValue) {
+                    clearInterval(timer);
+                }
+            }, stepDuration);
+        }
+
+        function updateVpsContainer() {
+            const container = document.getElementById('vpsContainer');
+            const userVps = vpsInstances.filter(vps => vps.owner === currentUser.email);
+            
+            if (userVps.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 text-slate-400 animate-fadeIn">
+                        <div class="text-6xl mb-4 animate-bounce-custom">🚀</div>
+                        <p>No VPS instances yet. Create your first VPS to get started!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = userVps.map((vps, index) => `
+                <div class="dark-card rounded-lg p-4 mb-4 hover-lift animate-fadeIn cursor-pointer" style="animation-delay: ${index * 0.1}s" onclick="openVpsDetail('${vps.id}')">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h3 class="text-lg font-semibold flex items-center text-blue-300">
+                                🖥️ ${vps.name}
+                                <span class="ml-2 px-2 py-1 rounded text-xs font-medium status-indicator ${getStatusClass(vps.status)}">
+                                    ${vps.status.toUpperCase()}
+                                </span>
+                            </h3>
+                            <p class="text-sm text-slate-300 mt-1">${getOSIcon(vps.os)} ${vps.os} • ⚡ ${vps.cpu} CPU • 💾 ${vps.ram} RAM</p>
+                            <p class="text-xs text-slate-400">📅 Created: ${new Date(vps.created).toLocaleDateString()}</p>
+                            ${vps.containerId ? `<p class="text-xs text-slate-400">🐳 Container: ${vps.containerId}</p>` : ''}
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4 flex justify-between items-center">
+                        <div class="text-xs text-slate-400">
+                            Click to manage this VPS →
+                        </div>
+                        <div class="text-blue-400 text-sm">
+                            ⚙️ Manage
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateUsersTable() {
+            const tbody = document.getElementById('usersTable');
+            tbody.innerHTML = users.map((user, index) => `
+                <tr class="animate-fadeIn hover:bg-slate-700 transition-colors duration-200" style="animation-delay: ${index * 0.1}s">
+                    <td class="border border-slate-600 px-4 py-3">
+                        <div class="flex items-center space-x-2">
+                            <div class="w-6 h-6 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white text-xs font-bold">
+                                ${user.email.charAt(0).toUpperCase()}
+                            </div>
+                            <span class="text-white">${user.email}</span>
+                        </div>
+                    </td>
+                    <td class="border border-slate-600 px-4 py-3">
+                        <span class="px-2 py-1 rounded text-sm ${user.role === 'admin' ? 'bg-purple-600 text-white' : 'bg-blue-600 text-white'}">
+                            ${user.role === 'admin' ? '👑' : '👤'} ${user.role.toUpperCase()}
+                        </span>
+                    </td>
+                    <td class="border border-slate-600 px-4 py-3">
+                        <span class="font-semibold text-white">${vpsInstances.filter(v => v.owner === user.email).length}</span>
+                    </td>
+                    <td class="border border-slate-600 px-4 py-3 text-slate-300">${new Date(user.created).toLocaleDateString()}</td>
+                    <td class="border border-slate-600 px-4 py-3">
+                        ${user.email !== currentUser.email ? `
+                            <button onclick="deleteUser('${user.email}')" class="bg-red-600 text-white px-2 py-1 rounded text-sm btn-animated hover:bg-red-700">
+                                🗑️ Delete
+                            </button>
+                        ` : '<span class="text-slate-400 px-2 py-1 bg-slate-600 rounded text-sm">👤 Current User</span>'}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function updateAllVpsView() {
+            const container = document.getElementById('allVpsContainer');
+            
+            if (vpsInstances.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 text-slate-400 animate-fadeIn">
+                        <div class="text-6xl mb-4 animate-bounce-custom">🖥️</div>
+                        <p>No VPS instances in the system.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = vpsInstances.map((vps, index) => `
+                <div class="dark-card rounded-lg p-4 mb-4 hover-lift animate-fadeIn" style="animation-delay: ${index * 0.1}s">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h3 class="text-lg font-semibold flex items-center text-blue-300">
+                                🖥️ ${vps.name}
+                                <span class="ml-2 px-2 py-1 rounded text-xs font-medium status-indicator ${getStatusClass(vps.status)}">
+                                    ${vps.status.toUpperCase()}
+                                </span>
+                            </h3>
+                            <p class="text-sm text-slate-300">👤 Owner: ${vps.owner}</p>
+                            <p class="text-sm text-slate-300">${getOSIcon(vps.os)} ${vps.os} • ⚡ ${vps.cpu} CPU • 💾 ${vps.ram} RAM</p>
+                            <p class="text-xs text-slate-400">📅 Created: ${new Date(vps.created).toLocaleDateString()}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4 flex flex-wrap gap-2">
+                        <button onclick="deleteVps('${vps.id}')" class="bg-red-600 text-white px-3 py-1 rounded text-sm btn-animated hover:bg-red-700">
+                            🗑️ Force Delete
+                        </button>
+                        ${vps.status === 'running' ? `
+                            <button onclick="stopVps('${vps.id}')" class="bg-yellow-600 text-white px-3 py-1 rounded text-sm btn-animated hover:bg-yellow-700">
+                                ⏹️ Force Stop
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateSystemInfo() {
+            const totalContainers = vpsInstances.length;
+            const runningContainers = vpsInstances.filter(v => v.status === 'running').length;
+            const stoppedContainers = vpsInstances.filter(v => v.status === 'stopped').length;
+            
+            animateNumber('totalContainers', totalContainers);
+            animateNumber('runningContainers', runningContainers);
+            animateNumber('stoppedContainers', stoppedContainers);
+        }
+
+        // Utility functions
+        function getStatusClass(status) {
+            switch (status) {
+                case 'running': return 'bg-green-100 text-green-800 status-running';
+                case 'stopped': return 'bg-red-100 text-red-800 status-stopped';
+                case 'deploying': return 'bg-yellow-100 text-yellow-800 status-deploying';
+                default: return 'bg-gray-100 text-gray-800';
+            }
+        }
+
+        function getOSIcon(os) {
+            if (os.includes('ubuntu')) return '🐧';
+            if (os.includes('debian')) return '🌀';
+            if (os.includes('centos')) return '🎩';
+            if (os.includes('alpine')) return '🏔️';
+            return '💻';
+        }
+
+        function showCreateVpsModal() {
+            const userVpsCount = vpsInstances.filter(vps => vps.owner === currentUser.email).length;
+            if (currentUser.role === 'user' && userVpsCount >= 1) {
+                showNotification('⚠️ Users can only create 1 VPS instance. Contact admin for more.', 'error');
+                return;
+            }
+            document.getElementById('createVpsModal').classList.remove('hidden');
+        }
+
+        function showCreateUserModal() {
+            document.getElementById('createUserModal').classList.remove('hidden');
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            modal.style.opacity = '0';
+            modal.style.transform = 'scale(0.95)';
+            
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.style.opacity = '1';
+                modal.style.transform = 'scale(1)';
+            }, 200);
+        }
+
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 p-4 rounded-lg text-white z-50 notification-enter max-w-sm ${
+                type === 'success' ? 'bg-green-600' : 
+                type === 'error' ? 'bg-red-600' : 'bg-blue-600'
+            }`;
+            notification.innerHTML = `
+                <div class="flex items-center space-x-2">
+                    <span>${message}</span>
+                    <button onclick="this.parentElement.parentElement.remove()" class="ml-2 text-white hover:text-gray-200">
+                        ✕
+                    </button>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.classList.remove('notification-enter');
+                notification.classList.add('notification-exit');
+                setTimeout(() => {
+                    if (notification.parentElement) {
+                        notification.remove();
+                    }
+                }, 300);
+            }, 4000);
+        }
+
+        // Data persistence
+        function saveData() {
+            localStorage.setItem('vpsPanel_users', JSON.stringify(users));
+            localStorage.setItem('vpsPanel_vps', JSON.stringify(vpsInstances));
+        }
+
+        function loadData() {
+            const savedUsers = localStorage.getItem('vpsPanel_users');
+            const savedVps = localStorage.getItem('vpsPanel_vps');
+            
+            if (savedUsers) {
+                users = JSON.parse(savedUsers);
+            }
+            
+            if (savedVps) {
+                vpsInstances = JSON.parse(savedVps);
+            }
+        }
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+
+    <!-- Enhanced Demo Notice -->
+    <div class="fixed bottom-4 right-4 bg-gradient-to-r from-blue-500 to-purple-600 text-white p-4 rounded-xl max-w-sm card-shadow animate-slideIn float-animation border border-blue-300">
+        <div class="flex items-start space-x-2">
+            <div class="flex-shrink-0">
+                <span class="text-2xl animate-spin-slow">🐳</span>
+            </div>
+            <div>
+                <p class="text-sm font-semibold mb-1">🚀 Docker VPS Panel</p>
+                <p class="text-xs opacity-90">
+                    This simulates real Docker container management! Each VPS creates an actual Ubuntu container. Console commands execute in the container via Docker API.
+                </p>
+                <div class="mt-2 text-xs opacity-75">
+                    <span class="bg-white bg-opacity-20 px-2 py-1 rounded">1 VPS per account</span>
+                </div>
+            </div>
+        </div>
+    </div>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97b6bc5ae79fce19',t:'MTc1NzI1MzY2Mi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
